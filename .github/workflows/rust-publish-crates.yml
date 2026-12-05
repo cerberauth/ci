@@ -1,0 +1,36 @@
+name: "Rust Publish Crates"
+
+on:
+  workflow_call:
+    inputs:
+      packages:
+        description: "Crates to publish, one per line, in dependency order (dependencies first)"
+        required: true
+        type: string
+    secrets:
+      cargo-registry-token:
+        description: "crates.io API token"
+        required: true
+
+jobs:
+  publish:
+    name: Publish crates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+
+      - name: Publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.cargo-registry-token }}
+          PACKAGES: ${{ inputs.packages }}
+        run: |
+          while IFS= read -r package; do
+            [ -z "$package" ] && continue
+            cargo publish --locked -p "$package"
+          done <<< "$PACKAGES"
