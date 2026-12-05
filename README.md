@@ -28,6 +28,26 @@ Publishes a Go project via GoReleaser with Docker Hub, GHCR, Snapcraft, and Choc
 
 Runs CodeQL analysis for Go projects (analyzes both `go` and `actions` languages).
 
+### Rust
+
+- `rust-ci.yml` — `rustfmt`, `clippy` (all features and no default features),
+  `cargo test`, and `cargo-deny` + `cargo-audit`. Inputs: `all-features`,
+  `clippy-no-default-features`, `run-tests` (disable when the project needs
+  services and runs its own test job), `supply-chain`. The calling job must
+  grant `checks: write` and `issues: write` for the audit.
+- `rust-codeql.yml` — CodeQL for `rust` and `actions`.
+- `rust-publish-crates.yml` — `cargo publish` for the `packages` input (one
+  per line, dependencies first). Secret: `cargo-registry-token`.
+
+### Docker
+
+- `docker-publish.yml` — multi-platform image build: each platform is built
+  and pushed by digest, then merged into one manifest per image and tag.
+  Inputs: `images` (required, one per line), `platforms`, `context`, `file`,
+  `tags`. Secrets: `dockerhub-username`, `dockerhub-token` (Docker Hub login is
+  skipped when empty). The caller needs `packages: write`; GHCR login uses
+  `GITHUB_TOKEN`.
+
 ### JavaScript / TypeScript actions
 
 `vulnapi-action`, `jwtop-action` and `stubidp-action` share these:

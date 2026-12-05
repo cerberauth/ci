@@ -1,0 +1,90 @@
+name: "Rust CI"
+
+on:
+  workflow_call:
+    inputs:
+      all-features:
+        description: "Run clippy and tests with --all-features"
+        required: false
+        type: boolean
+        default: true
+      clippy-no-default-features:
+        description: "Also run clippy with --no-default-features"
+        required: false
+        type: boolean
+        default: true
+      run-tests:
+        description: "Run `cargo test`. Disable when the project needs services and runs its own test job."
+        required: false
+        type: boolean
+        default: true
+      supply-chain:
+        description: "Run cargo-deny and cargo-audit"
+        required: false
+        type: boolean
+        default: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  lint:
+    name: fmt & clippy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          components: rustfmt, clippy
+
+      - name: rustfmt
+        run: cargo fmt --all -- --check
+
+      - name: clippy
+        run: cargo clippy --workspace ${{ inputs.all-features && '--all-features' || '' }} --all-targets -- -D warnings
+
+      - name: clippy (no default features)
+        if: inputs.clippy-no-default-features
+        run: cargo clippy --workspace --no-default-features --all-targets -- -D warnings
+
+  test:
+    name: tests
+    if: inputs.run-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+
+      - name: cargo test
+        run: cargo test --workspace ${{ inputs.all-features && '--all-features' || '' }}
+
+  supply-chain:
+    name: cargo deny & audit
+    if: inputs.supply-chain
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      checks: write
+      issues: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+
+      - uses: rustsec/audit-check@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
