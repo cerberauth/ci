@@ -42,6 +42,9 @@ on:
       dockerhub-token:
         description: "Docker Hub token (required when publishing to Docker Hub)"
         required: false
+      build-secrets:
+        description: "Build secrets, one ID=value per line, readable in the Dockerfile with RUN --mount=type=secret,id=ID"
+        required: false
 
 jobs:
   build:
@@ -95,6 +98,7 @@ jobs:
           context: ${{ inputs.context }}
           file: ${{ inputs.file }}
           platforms: ${{ matrix.platform }}
+          secrets: ${{ secrets.build-secrets }}
           outputs: type=image,"name=${{ env.IMAGE_NAMES }}",push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=${{ env.PLATFORM_PAIR }}
           cache-to: type=gha,scope=${{ env.PLATFORM_PAIR }},mode=max
