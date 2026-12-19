@@ -23,7 +23,7 @@ runs:
         go-version: ${{ inputs.go-version }}
 
     - name: Lint
-      uses: golangci/golangci-lint-action@v9
+      uses: golangci/golangci-lint-action@v10.0.0
 
     - name: Build
       shell: bash
