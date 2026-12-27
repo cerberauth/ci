@@ -31,10 +31,9 @@ Runs CodeQL analysis for Go projects (analyzes both `go` and `actions` languages
 ### Rust
 
 - `rust-ci.yml` — `rustfmt`, `clippy` (all features and no default features),
-  `cargo test`, and `cargo-deny` + `cargo-audit`. Inputs: `all-features`,
+  `cargo test`, and `cargo-deny`. Inputs: `all-features`,
   `clippy-no-default-features`, `run-tests` (disable when the project needs
-  services and runs its own test job), `supply-chain`. The calling job must
-  grant `checks: write` and `issues: write` for the audit.
+  services and runs its own test job), `supply-chain`.
 - `rust-codeql.yml` — CodeQL for `rust` and `actions`.
 - `rust-publish-crates.yml` — `cargo publish` for the `packages` input (one
   per line, dependencies first). Secret: `cargo-registry-token`.

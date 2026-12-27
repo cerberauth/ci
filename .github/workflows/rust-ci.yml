@@ -19,7 +19,7 @@ on:
         type: boolean
         default: true
       supply-chain:
-        description: "Run cargo-deny and cargo-audit"
+        description: "Run cargo-deny (advisories, licenses, bans and sources)"
         required: false
         type: boolean
         default: true
@@ -69,14 +69,12 @@ jobs:
         run: cargo test --workspace ${{ inputs.all-features && '--all-features' || '' }}
 
   supply-chain:
-    name: cargo deny & audit
+    name: cargo deny
     if: inputs.supply-chain
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-      checks: write
-      issues: write
 
     steps:
       - uses: actions/checkout@v7
@@ -84,7 +82,3 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
           command: check
-
-      - uses: rustsec/audit-check@v2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
